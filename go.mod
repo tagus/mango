@@ -3,6 +3,7 @@ module github.com/tagus/mango
 go 1.24
 
 require (
+	github.com/google/uuid v1.6.0
 	github.com/stretchr/testify v1.10.0
 	golang.org/x/oauth2 v0.30.0
 )

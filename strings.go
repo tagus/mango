@@ -3,6 +3,8 @@ package mango
 import (
 	"strconv"
 	"strings"
+
+	"github.com/google/uuid"
 )
 
 func ParseInt(s string) (int, error) {
@@ -42,4 +44,13 @@ func ParseList[T any](s string, converter func(string) (T, error)) ([]T, error) 
 // ParseStringList is a shortcut for parsing a string slice
 func ParseStringList(s string) ([]string, error) {
 	return ParseList(s, ParseString)
+}
+
+// ParseUUID parses and verifies the query param as a uuid.
+func ParseUUID(value string) (uuid.UUID, error) {
+	id, err := uuid.Parse(value)
+	if err != nil || id == uuid.Nil {
+		return uuid.Nil, BadRequestErrorWithCause("invalid uuid value", err)
+	}
+	return id, nil
 }

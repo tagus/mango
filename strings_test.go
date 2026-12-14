@@ -3,6 +3,7 @@ package mango
 import (
 	"testing"
 
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
 
@@ -201,6 +202,46 @@ func TestParseListString(t *testing.T) {
 			actual, err := ParseList(test.input, ParseString)
 			require.NoError(t, err)
 			require.Equal(t, test.expected, actual)
+		})
+	}
+}
+
+func TestParseUUID(t *testing.T) {
+	tests := []struct {
+		name        string
+		input       string
+		expected    uuid.UUID
+		expectError bool
+	}{
+		{
+			name:     "valid uuid",
+			input:    "550e8400-e29b-41d4-a716-446655440000",
+			expected: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+		},
+		{
+			name:        "invalid uuid",
+			input:       "not-a-uuid",
+			expected:    uuid.Nil,
+			expectError: true,
+		},
+		{
+			name:        "nil uuid",
+			input:       uuid.Nil.String(),
+			expected:    uuid.Nil,
+			expectError: true,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			actual, err := ParseUUID(test.input)
+			if test.expectError {
+				require.Error(t, err)
+				require.Equal(t, test.expected, actual)
+				return
+			}
+		require.NoError(t, err)
+		require.Equal(t, test.expected, actual)
 		})
 	}
 }

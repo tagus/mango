@@ -35,6 +35,13 @@ func WriteJSONResponse(w http.ResponseWriter, statusCode int, data any) {
 
 /******************************************************************************/
 
+// Success checks that the status code is within [200, 299].
+func Success(statusCode int) bool {
+	return statusCode >= http.StatusOK && statusCode < http.StatusMultipleChoices
+}
+
+/******************************************************************************/
+
 func GetQueryParam[T any](
 	r *http.Request,
 	key string,

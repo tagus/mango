@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestWritePlainResponse(t *testing.T) {
@@ -165,4 +166,9 @@ func TestGetQueryParam(t *testing.T) {
 			assert.Equal(t, test.expectedValue, value)
 		})
 	}
+}
+
+func TestSuccess(t *testing.T) {
+	require.True(t, Success(http.StatusOK))
+	require.False(t, Success(http.StatusBadRequest))
 }
