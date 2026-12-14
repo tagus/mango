@@ -7,19 +7,20 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"net/url"
 )
 
 type RequestBuilder struct {
 	url     string
 	method  string
 	payload map[string]any
-	params  map[string]string
+	params  url.Values
 	client  *http.Client
 }
 
 func NewRequest() *RequestBuilder {
 	return &RequestBuilder{
-		params:  make(map[string]string),
+		params:  make(url.Values),
 		payload: make(map[string]any),
 	}
 }
@@ -42,8 +43,10 @@ func (rb *RequestBuilder) AddRequestFieldOptional(key string, value any, predica
 	return rb
 }
 
+// AddQueryParams encodes the given k/v pair as a url query param.
+// NOTE: this is only apprpriate for scalar types.
 func (rb *RequestBuilder) AddQueryParam(key string, value any) *RequestBuilder {
-	rb.params[key] = fmt.Sprintf("%v", value)
+	rb.params.Add(key, fmt.Sprint(value))
 	return rb
 }
 
@@ -103,8 +106,10 @@ func (rb *RequestBuilder) makeRequest(ctx context.Context) (*http.Response, erro
 
 	req.Header.Add("Content-Type", "application/json")
 	q := req.URL.Query()
-	for key, val := range rb.params {
-		q.Add(key, val)
+	for key, values := range rb.params {
+		for _, value := range values {
+			q.Add(key, value)
+		}
 	}
 	req.URL.RawQuery = q.Encode()
 

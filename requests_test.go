@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestRequest_withoutUrl(t *testing.T) {
@@ -21,7 +21,7 @@ func TestRequest_withoutUrl(t *testing.T) {
 		SetClient(server.Client()).
 		Do(ctx)
 
-	assert.Error(t, err)
+	require.Error(t, err)
 }
 
 func TestRequest_withoutMethod(t *testing.T) {
@@ -36,14 +36,14 @@ func TestRequest_withoutMethod(t *testing.T) {
 		SetUrl(server.URL).
 		Do(ctx)
 
-	assert.Error(t, err)
+	require.Error(t, err)
 }
 
 func TestRequest_post(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		buf, _ := io.ReadAll(req.Body)
-		assert.Equal(t, "{\"foo\":\"bar\"}\n", string(buf))
-		assert.Equal(t, "POST", req.Method)
+		require.Equal(t, "{\"foo\":\"bar\"}\n", string(buf))
+		require.Equal(t, "POST", req.Method)
 		w.Write([]byte("ok"))
 	}))
 	defer server.Close()
@@ -56,14 +56,14 @@ func TestRequest_post(t *testing.T) {
 		AddRequestField("foo", "bar").
 		Do(ctx)
 
-	assert.NoError(t, err)
-	assert.NotNil(t, res.Body)
+	require.NoError(t, err)
+	require.NotNil(t, res.Body)
 }
 
 func TestRequest_withParams(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
-		assert.Equal(t, "POST", req.Method)
-		assert.Equal(t, "bar", req.URL.Query().Get("foo"))
+		require.Equal(t, "POST", req.Method)
+		require.Equal(t, []string{"bar", "baz"}, req.URL.Query()["foo"])
 		w.Write([]byte("ok"))
 	}))
 	defer server.Close()
@@ -74,8 +74,9 @@ func TestRequest_withParams(t *testing.T) {
 		SetClient(server.Client()).
 		SetUrl(server.URL).
 		AddQueryParam("foo", "bar").
+		AddQueryParam("foo", "baz").
 		Do(ctx)
 
-	assert.NoError(t, err)
-	assert.NotNil(t, res.Body)
+	require.NoError(t, err)
+	require.NotNil(t, res.Body)
 }
